@@ -593,7 +593,11 @@ preprocess_fk_checks(Query *query, Cache *hcache, PreprocessQueryContext *contex
 
 static PlannedStmt *
 timescaledb_planner(Query *parse, const char *query_string, int cursor_opts,
-					ParamListInfo bound_params)
+					ParamListInfo bound_params
+#ifdef GP_VERSION_NUM
+					, OptimizerOptions *optimizer_options
+#endif
+					)
 {
 	PlannedStmt *stmt;
 	ListCell *lc;
@@ -667,10 +671,18 @@ timescaledb_planner(Query *parse, const char *query_string, int cursor_opts,
 
 		if (prev_planner_hook != NULL)
 			/* Call any earlier hooks */
-			stmt = (prev_planner_hook) (parse, query_string, cursor_opts, bound_params);
+			stmt = (prev_planner_hook) (parse, query_string, cursor_opts, bound_params
+#ifdef GP_VERSION_NUM
+										, optimizer_options
+#endif
+										);
 		else
 			/* Call the standard planner */
-			stmt = standard_planner(parse, query_string, cursor_opts, bound_params);
+			stmt = standard_planner(parse, query_string, cursor_opts, bound_params
+#ifdef GP_VERSION_NUM
+									, optimizer_options
+#endif
+									);
 
 		if (ts_extension_is_loaded_and_not_upgrading())
 		{
@@ -1493,7 +1505,11 @@ timescaledb_get_relation_info_hook(PlannerInfo *root, Oid relation_objectid, boo
 			 * hypertable ourself.
 			 */
 			if (IS_UPDL_CMD(root->parse))
+#ifdef GP_VERSION_NUM
+				mark_dummy_rel(root, rel);
+#else
 				mark_dummy_rel(rel);
+#endif
 			break;
 		case TS_REL_OTHER:
 			break;
