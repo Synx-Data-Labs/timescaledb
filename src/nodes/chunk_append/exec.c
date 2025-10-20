@@ -1009,7 +1009,7 @@ constify_param_mutator(Node *node, void *context)
 			if (prm.execPlan != NULL)
 			{
 				ExprContext *econtext = GetPerTupleExprContext(estate);
-				ExecSetParamPlan(prm.execPlan, econtext);
+				ExecSetParamPlan(prm.execPlan, econtext, NULL);
 				// reload prm as it may have been changed by ExecSetParamPlan call above.
 				prm = estate->es_param_exec_vals[param->paramid];
 			}

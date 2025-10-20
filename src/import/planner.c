@@ -753,7 +753,11 @@ replace_nestloop_params_mutator(Node *node, PlannerInfo *root)
 /*
  * make_result
  *	  Build a Result plan node
+ *
+ * Note: Cloudberry/Greenplum made this function public in planmain.h,
+ * so we skip this definition for those systems
  */
+#ifndef GP_VERSION_NUM
 static Result *
 make_result(List *tlist, Node *resconstantqual, Plan *subplan)
 {
@@ -768,6 +772,7 @@ make_result(List *tlist, Node *resconstantqual, Plan *subplan)
 
 	return node;
 }
+#endif /* !GP_VERSION_NUM */
 
 /*
  * Copy cost and size info from a lower plan node to an inserted node.

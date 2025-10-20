@@ -86,7 +86,7 @@ set_tablesample_rel_pathlist(PlannerInfo *root, RelOptInfo *rel, RangeTblEntry *
 		path = (Path *) create_material_path(rel, path);
 	}
 
-	add_path(rel, path);
+	add_path_compat(rel, path, root);
 
 	/* For the moment, at least, there are no other paths to consider */
 }
@@ -98,7 +98,11 @@ ts_create_plain_partial_paths(PlannerInfo *root, RelOptInfo *rel)
 	int parallel_workers;
 
 	parallel_workers =
+#ifdef GP_VERSION_NUM
+		compute_parallel_worker(root, rel, rel->pages, -1, max_parallel_workers_per_gather);
+#else
 		compute_parallel_worker(rel, rel->pages, -1, max_parallel_workers_per_gather);
+#endif
 
 	/* If any limit was set to zero, the user doesn't want a parallel scan. */
 	if (parallel_workers <= 0)
@@ -122,7 +126,7 @@ set_plain_rel_pathlist(PlannerInfo *root, RelOptInfo *rel, RangeTblEntry *rte)
 	required_outer = rel->lateral_relids;
 
 	/* Consider sequential scan */
-	add_path(rel, create_seqscan_path(root, rel, required_outer, 0));
+	add_path_compat(rel, create_seqscan_path(root, rel, required_outer, 0), root);
 
 	/* If appropriate, consider parallel sequential scan */
 	if (rel->consider_parallel && required_outer == NULL)
@@ -319,9 +323,10 @@ set_dummy_rel_pathlist(RelOptInfo *rel)
 	rel->partial_pathlist = NIL;
 
 	/* Set up the dummy path */
-	add_path(rel,
+	add_path_compat(rel,
 			 (Path *)
-				 create_append_path(NULL, rel, NIL, NIL, NIL, rel->lateral_relids, 0, false, -1));
+				 create_append_path(NULL, rel, NIL, NIL, NIL, rel->lateral_relids, 0, false, -1),
+			 NULL);
 
 	/*
 	 * We set the cheapest-path fields immediately, just in case they were

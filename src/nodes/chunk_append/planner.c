@@ -27,8 +27,11 @@
 #include "nodes/hypertable_modify.h"
 #include "nodes/vector_agg.h"
 
+#ifndef GP_VERSION_NUM
+/* Cloudberry/Greenplum made make_sort public */
 static Sort *make_sort(Plan *lefttree, int numCols, AttrNumber *sortColIdx, Oid *sortOperators,
 					   Oid *collations, bool *nullsFirst);
+#endif
 static Plan *adjust_childscan(PlannerInfo *root, Plan *plan, Path *path, List *pathkeys,
 							  List *tlist, AttrNumber *sortColIdx);
 
@@ -304,6 +307,7 @@ ts_chunk_append_plan_create(PlannerInfo *root, RelOptInfo *rel, CustomPath *path
 	return &cscan->scan.plan;
 }
 
+#ifndef GP_VERSION_NUM
 /*
  * make_sort --- basic routine to build a Sort plan node
  *
@@ -329,6 +333,7 @@ make_sort(Plan *lefttree, int numCols, AttrNumber *sortColIdx, Oid *sortOperator
 
 	return node;
 }
+#endif /* !GP_VERSION_NUM */
 
 Scan *
 ts_chunk_append_get_scan_plan(Plan *plan)

@@ -34,8 +34,15 @@
 #include "nodes/chunk_dispatch/chunk_dispatch.h"
 #include "utils.h"
 
+#ifndef GP_VERSION_NUM
+/* Cloudberry/Greenplum made these functions public, so we only declare them for non-GP builds */
 static void fireASTriggers(ModifyTableState *node);
 static void fireBSTriggers(ModifyTableState *node);
+#else
+/* For Cloudberry/Greenplum, these are public functions, just declare them */
+void fireASTriggers(ModifyTableState *node);
+void fireBSTriggers(ModifyTableState *node);
+#endif
 static TupleTableSlot *ExecModifyTable(CustomScanState *cs_node, PlanState *pstate);
 static TupleTableSlot *ExecProcessReturning(ResultRelInfo *resultRelInfo, TupleTableSlot *tupleSlot,
 											TupleTableSlot *planSlot);
@@ -1039,6 +1046,7 @@ ExecModifyTable(CustomScanState *cs_node, PlanState *pstate)
  *
  * copied verbatim from executor/nodeModifyTable.c
  */
+#ifndef GP_VERSION_NUM
 static void
 fireBSTriggers(ModifyTableState *node)
 {
@@ -1113,6 +1121,7 @@ fireASTriggers(ModifyTableState *node)
 			break;
 	}
 }
+#endif /* !GP_VERSION_NUM */
 
 /*
  * ExecProcessReturning --- evaluate a RETURNING list

@@ -860,6 +860,13 @@ RestrictSearchPath(void)
 #define vacuum_is_permitted_for_relation_compat(relid, reltuple, options)                          \
 	vacuum_is_relation_owner(relid, reltuple, options)
 
+#ifdef GP_VERSION_NUM
+/* Cloudberry/Greenplum changed add_path parameter order to add PlannerInfo *root as 3rd param */
+#define add_path_compat(parent_rel, new_path, root) add_path(parent_rel, new_path, root)
+#else
+#define add_path_compat(parent_rel, new_path, root) add_path(parent_rel, new_path)
+#endif
+
 /*
  * 'BackendIdGetProc' was renamed to 'ProcNumberGetProc' in 024c52111757.
  * Also 'backendId' was renamed to 'procNumber'
