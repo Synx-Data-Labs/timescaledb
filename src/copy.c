@@ -1350,6 +1350,9 @@ timescaledb_DoCopy(const CopyStmt *stmt, const char *queryString, uint64 *proces
 						   stmt->filename,
 						   stmt->is_program,
 						   NULL,
+#ifdef GP_VERSION_NUM
+						   NULL, /* data_source_cb_extra */
+#endif
 						   stmt->attlist,
 						   stmt->options);
 

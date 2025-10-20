@@ -534,7 +534,7 @@ chunk_index_collect(TupleInfo *ti, void *data)
 	*mappings = lappend(*mappings, cim);
 	MemoryContextSwitchTo(oldmctx);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 List *
@@ -729,7 +729,7 @@ chunk_index_tuple_delete(TupleInfo *ti, void *data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 static ScanFilterResult
@@ -844,7 +844,7 @@ chunk_index_tuple_found(TupleInfo *ti, void *const data)
 	ChunkIndexMapping *const cim = data;
 
 	chunk_index_mapping_from_tuple(ti, cim);
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 bool
@@ -973,9 +973,9 @@ chunk_index_tuple_rename(TupleInfo *ti, void *data)
 	heap_freetuple(new_tuple);
 
 	if (info->isparent)
-		return SCAN_CONTINUE;
+		return SCAN_TUPLE_CONTINUE;
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 static void
@@ -1131,7 +1131,7 @@ chunk_index_tuple_set_tablespace(TupleInfo *ti, void *data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 int

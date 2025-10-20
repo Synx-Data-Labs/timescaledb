@@ -298,7 +298,7 @@ bgw_job_accum_tuple_found(TupleInfo *ti, void *data)
 	list_data->list = lappend(list_data->list, job);
 
 	MemoryContextSwitchTo(orig);
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 static ScanFilterResult
@@ -723,7 +723,7 @@ bgw_job_tuple_delete(TupleInfo *ti, void *data)
 	ts_catalog_delete_tid(ti->scanrel, ts_scanner_get_tuple_tid(ti));
 	ts_catalog_restore_user(&sec_ctx);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 static bool
@@ -891,7 +891,7 @@ bgw_job_tuple_update_by_id(TupleInfo *ti, void *const data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 /*

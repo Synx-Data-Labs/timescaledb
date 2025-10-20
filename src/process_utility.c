@@ -1107,7 +1107,11 @@ process_vacuum(ProcessUtilityArgs *args)
 		PreventCommandDuringRecovery(is_vacuumcmd ? "VACUUM" : "ANALYZE");
 
 		/* ACL permission checks inside vacuum_rel and analyze_rel called by this ExecVacuum */
-		ExecVacuum(args->parse_state, stmt, is_toplevel);
+		ExecVacuum(args->parse_state, stmt, is_toplevel
+#ifdef GP_VERSION_NUM
+				   , false /* auto_stats */
+#endif
+				   );
 	}
 	/*
 	Restore original list. stmt->rels which has references to

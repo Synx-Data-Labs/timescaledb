@@ -39,10 +39,10 @@ bgw_job_stat_tuple_found(TupleInfo *ti, void *const data)
 	*job_stat_pp = STRUCT_FROM_SLOT(ti->slot, ti->mctx, BgwJobStat, FormData_bgw_job_stat);
 
 	/*
-	 * Return SCAN_CONTINUE because we check for multiple tuples as an error
+	 * Return SCAN_TUPLE_CONTINUE because we check for multiple tuples as an error
 	 * condition.
 	 */
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 static bool
@@ -105,7 +105,7 @@ bgw_job_stat_tuple_delete(TupleInfo *ti, void *const data)
 {
 	ts_catalog_delete_tid(ti->scanrel, ts_scanner_get_tuple_tid(ti));
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 void
@@ -163,7 +163,7 @@ bgw_job_stat_tuple_mark_start(TupleInfo *ti, void *const data)
 	ts_catalog_update(ti->scanrel, new_tuple);
 	heap_freetuple(new_tuple);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 typedef struct
@@ -532,7 +532,7 @@ bgw_job_stat_tuple_mark_end(TupleInfo *ti, void *const data)
 	ts_catalog_update(ti->scanrel, new_tuple);
 	heap_freetuple(new_tuple);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 static ScanTupleResult
@@ -551,7 +551,7 @@ bgw_job_stat_tuple_mark_crash_reported(TupleInfo *ti, void *const data)
 	ts_catalog_update(ti->scanrel, new_tuple);
 	heap_freetuple(new_tuple);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 static ScanTupleResult
@@ -570,7 +570,7 @@ bgw_job_stat_tuple_set_next_start(TupleInfo *ti, void *const data)
 	ts_catalog_update(ti->scanrel, new_tuple);
 	heap_freetuple(new_tuple);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 static bool

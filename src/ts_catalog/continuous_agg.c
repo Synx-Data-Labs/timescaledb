@@ -1257,7 +1257,7 @@ continuous_agg_rename(TupleInfo *ti, void *data)
 		heap_freetuple(new_tuple);
 	}
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 void

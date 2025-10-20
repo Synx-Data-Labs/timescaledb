@@ -87,7 +87,7 @@ tablespace_tuple_found(TupleInfo *ti, void *data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 static int
@@ -247,7 +247,7 @@ revoke_tuple_found(TupleInfo *ti, void *data)
 		validate_revoke_create(tspcoid, relowner, ht->main_table_relid);
 	}
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 void
@@ -302,7 +302,7 @@ revoke_role_tuple_found(TupleInfo *ti, void *data)
 		validate_revoke_create(tspcoid, relowner, ht->main_table_relid);
 	}
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 void
@@ -362,7 +362,7 @@ tablespace_tuple_delete(TupleInfo *ti, void *data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return (info->stopcount == 0 || ti->count < info->stopcount) ? SCAN_CONTINUE : SCAN_DONE;
+	return (info->stopcount == 0 || ti->count < info->stopcount) ? SCAN_TUPLE_CONTINUE : SCAN_TUPLE_DONE;
 }
 
 int

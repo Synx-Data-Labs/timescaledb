@@ -536,7 +536,7 @@ dimension_tuple_found(TupleInfo *ti, void *data)
 
 	dimension_fill_in_from_tuple(d, ti, hs->main_table_relid);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 static int
@@ -599,7 +599,7 @@ dimension_find_hypertable_id_tuple_found(TupleInfo *ti, void *data)
 	Assert(!isnull);
 	*hypertable_id = DatumGetInt32(datum);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 int32
@@ -682,7 +682,7 @@ dimension_tuple_delete(TupleInfo *ti, void *data)
 	ts_catalog_delete_tid(ti->scanrel, ts_scanner_get_tuple_tid(ti));
 	ts_catalog_restore_user(&sec_ctx);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 int
@@ -773,7 +773,7 @@ dimension_tuple_update(TupleInfo *ti, void *data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 static int32
@@ -1858,7 +1858,7 @@ dimension_rename_schema_name(TupleInfo *ti, void *data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 /* Go through internal dimensions table and rename all relevant schema */

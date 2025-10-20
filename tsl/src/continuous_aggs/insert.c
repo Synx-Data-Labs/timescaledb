@@ -444,10 +444,10 @@ invalidation_tuple_found(TupleInfo *ti, void *min)
 	DEBUG_WAITPOINT("invalidation_tuple_found_done");
 
 	/*
-	 * Return SCAN_CONTINUE because we check for multiple tuples as an error
+	 * Return SCAN_TUPLE_CONTINUE because we check for multiple tuples as an error
 	 * condition.
 	 */
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 static int64

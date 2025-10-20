@@ -22,7 +22,7 @@ bgw_policy_chunk_stats_tuple_found(TupleInfo *ti, void *const data)
 
 	*chunk_stats =
 		STRUCT_FROM_SLOT(ti->slot, ti->mctx, BgwPolicyChunkStats, FormData_bgw_policy_chunk_stats);
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 /* Cascades deletes via the job delete function */
@@ -36,7 +36,7 @@ bgw_policy_chunk_stats_delete_via_job_tuple_found(TupleInfo *ti, void *const dat
 	/* This call will actually delete the row for us */
 	ts_bgw_job_delete_by_id(DatumGetInt32(job_id));
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 /*
@@ -170,7 +170,7 @@ bgw_policy_chunk_stats_update_tuple_found(TupleInfo *ti, void *const data)
 	ts_catalog_update(ti->scanrel, new_tuple);
 	heap_freetuple(new_tuple);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 /* This function also increments num_times_job_run by 1. */

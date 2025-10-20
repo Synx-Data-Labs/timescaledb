@@ -392,5 +392,5 @@ compression_settings_tuple_update(TupleInfo *ti, void *data)
 	ts_catalog_update_tid(ti->scanrel, ts_scanner_get_tuple_tid(ti), new_tuple);
 	ts_catalog_restore_user(&sec_ctx);
 	heap_freetuple(new_tuple);
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }

@@ -346,7 +346,7 @@ hypertable_tuple_get_relid(TupleInfo *ti, void *data)
 	if (OidIsValid(schema_oid))
 		*relid = get_relname_relid(NameStr(fd.table_name), schema_oid);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 Oid
@@ -687,7 +687,7 @@ hypertable_tuple_delete(TupleInfo *ti, void *data)
 	ts_catalog_delete_tid(ti->scanrel, ts_scanner_get_tuple_tid(ti));
 	ts_catalog_restore_user(&sec_ctx);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 int
@@ -776,7 +776,7 @@ reset_associated_tuple_found(TupleInfo *ti, void *data)
 	ts_catalog_restore_user(&sec_ctx);
 	heap_freetuple(new_tuple);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 /*
@@ -935,7 +935,7 @@ hypertable_tuple_found(TupleInfo *ti, void *data)
 	Hypertable **entry = (Hypertable **) data;
 
 	*entry = ts_hypertable_from_tupleinfo(ti);
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 Hypertable *
@@ -2075,7 +2075,7 @@ hypertable_rename_schema_name(TupleInfo *ti, void *data)
 	}
 
 	/* Keep going so we can change the name for all hypertables */
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 /* Go through internal hypertable table and rename all matching schemas */

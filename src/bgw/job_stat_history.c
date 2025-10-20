@@ -259,7 +259,7 @@ bgw_job_stat_history_tuple_update(TupleInfo *ti, void *const data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 static void

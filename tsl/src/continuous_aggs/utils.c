@@ -336,7 +336,7 @@ cagg_time_bucket_update(TupleInfo *ti, void *data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 /*

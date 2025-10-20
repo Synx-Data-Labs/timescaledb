@@ -34,5 +34,5 @@ ts_bgw_policy_delete_row_only_tuple_found(TupleInfo *ti, void *const data)
 	ts_catalog_delete_tid(ti->scanrel, ts_scanner_get_tuple_tid(ti));
 	ts_catalog_restore_user(&sec_ctx);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }

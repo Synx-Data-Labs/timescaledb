@@ -988,7 +988,7 @@ ts_relation_size_impl(Oid relid)
 
 	DEBUG_WAITPOINT("relation_size_before_lock");
 	/* Open relation earlier to keep a lock during all function calls */
-	rel = try_relation_open(relid, AccessShareLock);
+	rel = try_relation_open(relid, AccessShareLock, false);
 
 	if (!rel)
 		return relsize;
@@ -1071,7 +1071,7 @@ ts_relation_approximate_size_impl(Oid relid)
 
 	DEBUG_WAITPOINT("relation_approximate_size_before_lock");
 	/* Open relation earlier to keep a lock during all function calls */
-	rel = try_relation_open(relid, AccessShareLock);
+	rel = try_relation_open(relid, AccessShareLock, false);
 
 	if (!rel)
 		return relsize;

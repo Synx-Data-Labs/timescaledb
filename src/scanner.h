@@ -48,9 +48,9 @@ typedef struct TupleInfo
 
 typedef enum ScanTupleResult
 {
-	SCAN_DONE,
-	SCAN_CONTINUE,
-	SCAN_RESTART_WITH_NEW_SNAPSHOT
+	SCAN_TUPLE_DONE,
+	SCAN_TUPLE_CONTINUE,
+	SCAN_TUPLE_RESTART_WITH_NEW_SNAPSHOT
 } ScanTupleResult;
 
 typedef enum ScanFilterResult
@@ -139,8 +139,8 @@ typedef struct ScannerCtx
 	ScanFilterResult (*filter)(const TupleInfo *ti, void *data);
 
 	/*
-	 * Handler for found tuples. Should return SCAN_CONTINUE to continue the
-	 * scan or SCAN_DONE to finish without scanning further tuples.
+	 * Handler for found tuples. Should return SCAN_TUPLE_CONTINUE to continue the
+	 * scan or SCAN_TUPLE_DONE to finish without scanning further tuples.
 	 */
 	ScanTupleResult (*tuple_found)(TupleInfo *ti, void *data);
 } ScannerCtx;

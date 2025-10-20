@@ -758,7 +758,11 @@ ts_chunk_create_table(const Chunk *chunk, const Hypertable *ht, const char *tabl
 	if (uid != saved_uid)
 		SetUserIdAndSecContext(uid, sec_ctx | SECURITY_LOCAL_USERID_CHANGE);
 
-	objaddr = DefineRelation(&stmt.base, chunk->relkind, rel->rd_rel->relowner, NULL, NULL);
+	objaddr = DefineRelation(&stmt.base, chunk->relkind, rel->rd_rel->relowner, NULL, NULL
+#ifdef GP_VERSION_NUM
+							 , true /* dispatch */, false /* useChangedOpts */, NULL /* intoPolicy */
+#endif
+							 );
 
 	/* Make the newly defined relation visible so that we can update the
 	 * ACL. */
@@ -1617,7 +1621,7 @@ chunk_tuple_found(TupleInfo *ti, void *arg)
 		   NameStr(chunk->fd.schema_name),
 		   NameStr(chunk->fd.table_name));
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 /* Create a chunk by scanning on chunk ID. A stub must be provided as input. */
@@ -3642,7 +3646,7 @@ chunk_rename_schema_name(TupleInfo *ti, void *data)
 	ts_catalog_update_tid(ti->scanrel, ts_scanner_get_tuple_tid(ti), new_tuple);
 	ts_catalog_restore_user(&sec_ctx);
 	heap_freetuple(new_tuple);
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 /* Go through the internal chunk table and rename all matching schemas */
@@ -4885,13 +4889,13 @@ chunk_tuple_osm_chunk_found(TupleInfo *ti, void *arg)
 	bool is_osm_chunk = DatumGetBool(osm_chunk);
 
 	if (!is_osm_chunk)
-		return SCAN_CONTINUE;
+		return SCAN_TUPLE_CONTINUE;
 
 	int *chunk_id = (int *) arg;
 	Datum chunk_id_datum = slot_getattr(ti->slot, Anum_chunk_id, &isnull);
 	Assert(!isnull);
 	*chunk_id = DatumGetInt32(chunk_id_datum);
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 /* get OSM chunk id associated with the hypertable */

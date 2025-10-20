@@ -618,12 +618,19 @@ vacuum_get_cutoffs(Relation rel, const VacuumParams *params, struct VacuumCutoff
  * This has been backported but is not available in all minor versions so
  * we backport ourselves for those versions.
  *
+ * Cloudberry/Greenplum added custom storage manager support which changed
+ * the smgropen signature to include SMgrImpl and Relation parameters.
  */
 static inline SMgrRelation
 RelationGetSmgr(Relation rel)
 {
 	if (unlikely(rel->rd_smgr == NULL))
+#ifdef GP_VERSION_NUM
+		/* Cloudberry/Greenplum has additional parameters for custom storage managers */
+		smgrsetowner(&(rel->rd_smgr), smgropen(rel->rd_node, rel->rd_backend, smgr_get_impl(rel), rel));
+#else
 		smgrsetowner(&(rel->rd_smgr), smgropen(rel->rd_node, rel->rd_backend));
+#endif
 	return rel->rd_smgr;
 }
 #endif
@@ -840,8 +847,14 @@ RestrictSearchPath(void)
 #define reindex_relation_compat(stmt, relid, flags, params) reindex_relation(relid, flags, params)
 
 /* 'mergeActions' argument was added in 5f2e179bd31e */
+#ifdef GP_VERSION_NUM
+/* Cloudberry/Greenplum has additional mtstate parameter */
+#define CheckValidResultRelCompat(resultRelInfo, operation, mergeActions)                          \
+	CheckValidResultRel(resultRelInfo, operation, NULL)
+#else
 #define CheckValidResultRelCompat(resultRelInfo, operation, mergeActions)                          \
 	CheckValidResultRel(resultRelInfo, operation)
+#endif
 
 /* 'vacuum_is_relation_owner' was renamed to 'vacuum_is_permitted_for_relation' in ecb0fd33720f */
 #define vacuum_is_permitted_for_relation_compat(relid, reltuple, options)                          \

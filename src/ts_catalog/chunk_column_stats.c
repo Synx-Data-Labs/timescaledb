@@ -181,7 +181,7 @@ chunk_column_stats_tuple_update(TupleInfo *ti, void *data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 static int
@@ -617,7 +617,7 @@ chunk_column_stats_tuple_found(TupleInfo *ti, void *data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 ChunkRangeSpace *
@@ -677,7 +677,7 @@ form_range_tuple_found(TupleInfo *ti, void *data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 Form_chunk_column_stats
@@ -905,7 +905,7 @@ chunk_column_stats_tuple_delete(TupleInfo *ti, void *data)
 	ts_catalog_restore_user(&sec_ctx);
 	*count = *count + 1;
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 int
@@ -1273,7 +1273,7 @@ invalidate_range_tuple_found(TupleInfo *ti, void *data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 /*
@@ -1337,7 +1337,7 @@ construct_check_constraint_range_tuple(TupleInfo *ti, void *data)
 	if (should_free)
 		heap_freetuple(tuple);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 /*
  * Given an input relationObjectId, check that it's a chunk and if yes, check that it

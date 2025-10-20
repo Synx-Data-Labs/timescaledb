@@ -82,7 +82,7 @@ invalidation_threshold_scan_update(TupleInfo *ti, void *const data)
 	/* If the tuple was modified concurrently, retry the operation and use a new snapshot
 	 * to see the updated tuple. */
 	if (ti->lockresult == TM_Updated)
-		return SCAN_RESTART_WITH_NEW_SNAPSHOT;
+		return SCAN_TUPLE_RESTART_WITH_NEW_SNAPSHOT;
 
 	if (ti->lockresult != TM_Ok)
 	{
@@ -148,7 +148,7 @@ invalidation_threshold_scan_update(TupleInfo *ti, void *const data)
 		invthresh->computed_invalidation_threshold = current_invalidation_threshold;
 	}
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 /*

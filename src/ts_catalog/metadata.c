@@ -80,7 +80,7 @@ metadata_tuple_get_value(TupleInfo *ti, void *data)
 	if (!dv->isnull)
 		dv->value = convert_text_to_type(dv->value, dv->typeid);
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 static Datum
@@ -178,7 +178,7 @@ metadata_tuple_delete(TupleInfo *ti, void *data)
 {
 	ts_catalog_delete_tid(ti->scanrel, ts_scanner_get_tuple_tid(ti));
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 void

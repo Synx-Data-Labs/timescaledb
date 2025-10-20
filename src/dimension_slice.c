@@ -320,7 +320,7 @@ dimension_vec_tuple_found_list(TupleInfo *ti, void *data)
 		case TM_Deleted:
 		case TM_Updated:
 			/* Treat as not found */
-			return SCAN_CONTINUE;
+			return SCAN_TUPLE_CONTINUE;
 		default:
 			elog(ERROR, "unexpected tuple lock status: %d", ti->lockresult);
 			pg_unreachable();
@@ -333,7 +333,7 @@ dimension_vec_tuple_found_list(TupleInfo *ti, void *data)
 	*slices = lappend(*slices, slice);
 	MemoryContextSwitchTo(old);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 static ScanTupleResult
@@ -351,7 +351,7 @@ dimension_vec_tuple_found(TupleInfo *ti, void *data)
 		case TM_Deleted:
 		case TM_Updated:
 			/* Treat as not found */
-			return SCAN_CONTINUE;
+			return SCAN_TUPLE_CONTINUE;
 		default:
 			elog(ERROR, "unexpected tuple lock status: %d", ti->lockresult);
 			pg_unreachable();
@@ -364,7 +364,7 @@ dimension_vec_tuple_found(TupleInfo *ti, void *data)
 	*slices = ts_dimension_vec_add_slice(slices, slice);
 	MemoryContextSwitchTo(old);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 static int
@@ -789,7 +789,7 @@ dimension_slice_tuple_delete(TupleInfo *ti, void *data)
 	ts_catalog_delete_tid(ti->scanrel, ts_scanner_get_tuple_tid(ti));
 	ts_catalog_restore_user(&sec_ctx);
 
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 int
@@ -861,7 +861,7 @@ dimension_slice_fill(TupleInfo *ti, void *data)
 			break;
 	}
 
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 /*
@@ -924,7 +924,7 @@ dimension_slice_tuple_found(TupleInfo *ti, void *data)
 {
 	DimensionSlice **slice = (DimensionSlice **) data;
 	*slice = ts_dimension_slice_from_tuple(ti);
-	return SCAN_DONE;
+	return SCAN_TUPLE_DONE;
 }
 
 /* Scan for a slice by dimension slice id.
@@ -1183,7 +1183,7 @@ dimension_slice_nth_tuple_found(TupleInfo *ti, void *data)
 
 	*slice = dimension_slice_from_slot(ti->slot);
 	MemoryContextSwitchTo(old);
-	return SCAN_CONTINUE;
+	return SCAN_TUPLE_CONTINUE;
 }
 
 DimensionSlice *
