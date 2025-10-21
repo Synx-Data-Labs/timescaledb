@@ -3382,7 +3382,11 @@ hypercore_relation_size(Relation rel, ForkNumber forkNumber)
 
 	/* For ANALYZE, need to return sum for both relations. */
 	Relation crel =
-		try_relation_open(RelationGetHypercoreInfo(rel)->compressed_relid, AccessShareLock);
+		try_relation_open(RelationGetHypercoreInfo(rel)->compressed_relid, AccessShareLock
+#ifdef GP_VERSION_NUM
+						  , false /* noWait */
+#endif
+);
 
 	if (crel == NULL)
 		return ubytes;

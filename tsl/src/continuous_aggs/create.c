@@ -448,7 +448,11 @@ mattablecolumninfo_create_materialization_table(MatTableColumnInfo *matcolinfo, 
 
 	/*  Create the materialization table.  */
 	SWITCH_TO_TS_USER(mat_rel->schemaname, uid, saved_uid, sec_ctx);
-	*mataddress = DefineRelation(create, RELKIND_RELATION, owner, NULL, NULL);
+	*mataddress = DefineRelation(create, RELKIND_RELATION, owner, NULL, NULL
+#ifdef GP_VERSION_NUM
+								 , true /* dispatch */, false /* useChangedOpts */, NULL /* intoPolicy */
+#endif
+	);
 	CommandCounterIncrement();
 	mat_relid = mataddress->objectId;
 
@@ -557,7 +561,11 @@ create_view_for_query(Query *selquery, RangeVar *viewrel)
 	 * Create the view. Viewname is in viewrel.
 	 */
 	SWITCH_TO_TS_USER(viewrel->schemaname, uid, saved_uid, sec_ctx);
-	address = DefineRelation(create, RELKIND_VIEW, owner, NULL, NULL);
+	address = DefineRelation(create, RELKIND_VIEW, owner, NULL, NULL
+#ifdef GP_VERSION_NUM
+							 , true /* dispatch */, false /* useChangedOpts */, NULL /* intoPolicy */
+#endif
+	);
 	CommandCounterIncrement();
 	StoreViewQuery(address.objectId, selquery, false);
 	CommandCounterIncrement();

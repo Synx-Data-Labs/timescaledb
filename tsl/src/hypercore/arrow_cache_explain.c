@@ -58,7 +58,11 @@ standard_ExplainOneQuery(Query *query, int cursorOptions, IntoClause *into, Expl
 				   params,
 				   queryEnv,
 				   &planduration,
-				   (es->buffers ? &bufusage : NULL));
+				   (es->buffers ? &bufusage : NULL)
+#ifdef GP_VERSION_NUM
+				   , 0 /* cursorOptions */
+#endif
+);
 }
 #endif
 
