@@ -228,6 +228,9 @@ create_sorted_partial_agg_path(PlannerInfo *root, Path *path, PathTarget *target
 											   target,
 											   parse->groupClause ? AGG_SORTED : AGG_PLAIN,
 											   AGGSPLIT_INITIAL_SERIAL,
+#ifdef GP_VERSION_NUM
+											   false, /* streaming */
+#endif
 #if PG16_LT
 											   parse->groupClause,
 #else
@@ -256,6 +259,9 @@ create_hashed_partial_agg_path(PlannerInfo *root, Path *path, PathTarget *target
 										 target,
 										 AGG_HASHED,
 										 AGGSPLIT_INITIAL_SERIAL,
+#ifdef GP_VERSION_NUM
+										 false, /* streaming */
+#endif
 #if PG16_LT
 										 root->parse->groupClause,
 #else
@@ -468,20 +474,22 @@ generate_agg_pushdown_path(PlannerInfo *root, Path *cheapest_total_path, RelOptI
 		 */
 		if (sorted_subpaths != NIL)
 		{
-			add_path(partially_grouped_rel,
+			add_path_compat(partially_grouped_rel,
 					 copy_append_like_path(root,
 										   top_append,
 										   sorted_subpaths,
-										   partial_grouping_target));
+										   partial_grouping_target),
+					 root);
 		}
 
 		if (hashed_subpaths != NIL)
 		{
-			add_path(partially_grouped_rel,
+			add_path_compat(partially_grouped_rel,
 					 copy_append_like_path(root,
 										   top_append,
 										   hashed_subpaths,
-										   partial_grouping_target));
+										   partial_grouping_target),
+					 root);
 		}
 	}
 	else
@@ -764,13 +772,16 @@ tsl_pushdown_partial_agg(PlannerInfo *root, Hypertable *ht, RelOptInfo *input_re
 			}
 		}
 
-		add_path(output_rel,
+		add_path_compat(output_rel,
 				 (Path *) create_agg_path(root,
 										  output_rel,
 										  partially_aggregated_path,
 										  grouping_target,
 										  final_strategy,
 										  AGGSPLIT_FINAL_DESERIAL,
+#ifdef GP_VERSION_NUM
+										  false, /* streaming */
+#endif
 #if PG16_LT
 										  parse->groupClause,
 #else
@@ -778,6 +789,7 @@ tsl_pushdown_partial_agg(PlannerInfo *root, Hypertable *ht, RelOptInfo *input_re
 #endif
 										  (List *) parse->havingQual,
 										  agg_final_costs,
-										  d_num_groups));
+										  d_num_groups),
+				 root);
 	}
 }

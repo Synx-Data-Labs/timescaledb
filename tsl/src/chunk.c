@@ -296,7 +296,10 @@ merge_chunks_finish(Oid new_relid, RelationMergeInfo *relinfos, int nrelids,
 	finish_heap_swap(result_minfo->relid,
 					 new_relid,
 					 false, /* system catalog */
-					 false /* swap toast by content */,
+					 false, /* swap toast by content */
+#ifdef GP_VERSION_NUM
+					 false, /* swap_stats */
+#endif
 					 false, /* check constraints */
 					 true,	/* internal? */
 					 cutoffs->FreezeLimit,
@@ -974,7 +977,11 @@ chunk_merge_chunks(PG_FUNCTION_ARGS)
 		LOCKMODE lockmode =
 			(lock_upgrade == MERGE_LOCK_ACCESS_EXCLUSIVE) ? AccessExclusiveLock : ExclusiveLock;
 
-		rel = try_table_open(relid, lockmode);
+		rel = try_table_open(relid, lockmode
+#ifdef GP_VERSION_NUM
+							 , false /* noWait */
+#endif
+		);
 
 		/* Check if the table actually exists. If not, it could have been
 		 * deleted in a concurrent merge. */

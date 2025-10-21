@@ -88,6 +88,9 @@ plan_add_parallel_hashagg(PlannerInfo *root, RelOptInfo *input_rel, RelOptInfo *
 											  partial_grouping_target,
 											  AGG_HASHED,
 											  AGGSPLIT_INITIAL_SERIAL,
+#ifdef GP_VERSION_NUM
+											  false, /* streaming */
+#endif
 #if PG16_LT
 											  parse->groupClause,
 #else
@@ -110,13 +113,16 @@ plan_add_parallel_hashagg(PlannerInfo *root, RelOptInfo *input_rel, RelOptInfo *
 											   partial_grouping_target,
 											   NULL,
 											   &total_groups);
-	add_path(output_rel,
+	add_path_compat(output_rel,
 			 (Path *) create_agg_path(root,
 									  output_rel,
 									  partial_path,
 									  target,
 									  AGG_HASHED,
 									  AGGSPLIT_FINAL_DESERIAL,
+#ifdef GP_VERSION_NUM
+									  false, /* streaming */
+#endif
 #if PG16_LT
 									  parse->groupClause,
 #else
@@ -124,7 +130,8 @@ plan_add_parallel_hashagg(PlannerInfo *root, RelOptInfo *input_rel, RelOptInfo *
 #endif
 									  (List *) parse->havingQual,
 									  &agg_final_costs,
-									  d_num_groups));
+									  d_num_groups),
+			 root);
 }
 
 /* This function add a HashAggregate path, if appropriate
@@ -202,13 +209,16 @@ ts_plan_add_hashagg(PlannerInfo *root, RelOptInfo *input_rel, RelOptInfo *output
 	 * We just need an Agg over the cheapest-total input path, since input
 	 * order won't matter.
 	 */
-	add_path(output_rel,
+	add_path_compat(output_rel,
 			 (Path *) create_agg_path(root,
 									  output_rel,
 									  cheapest_path,
 									  target,
 									  AGG_HASHED,
 									  AGGSPLIT_SIMPLE,
+#ifdef GP_VERSION_NUM
+									  false, /* streaming */
+#endif
 #if PG16_LT
 									  parse->groupClause,
 #else
@@ -216,5 +226,6 @@ ts_plan_add_hashagg(PlannerInfo *root, RelOptInfo *input_rel, RelOptInfo *output
 #endif
 									  (List *) parse->havingQual,
 									  &agg_costs,
-									  d_num_groups));
+									  d_num_groups),
+			 root);
 }

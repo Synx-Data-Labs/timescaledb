@@ -1065,7 +1065,11 @@ row_compressor_flush(RowCompressor *row_compressor, CommandId mycid, bool change
 				compressed_tuple,
 				mycid,
 				row_compressor->insert_options /*=options*/,
-				row_compressor->bistate);
+				row_compressor->bistate
+#ifdef GP_VERSION_NUM
+				, InvalidTransactionId /* xid */
+#endif
+);
 	if (row_compressor->resultRelInfo->ri_NumIndices > 0)
 	{
 		ts_catalog_index_insert(row_compressor->resultRelInfo, compressed_tuple);

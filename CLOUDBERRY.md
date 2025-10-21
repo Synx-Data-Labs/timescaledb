@@ -101,6 +101,98 @@ This is an experimental build for Apache Cloudberry. For issues:
 1. Verify the issue occurs on vanilla PostgreSQL 14.4 with TimescaleDB 2.19.3
 2. If Cloudberry-specific, file with appropriate details on Cloudberry compatibility
 
+## Build Status and Progress
+
+### Completed Fixes
+
+The following Cloudberry API compatibility issues have been resolved:
+
+1. **Storage Manager API** (`src/compat/compat.h`)
+   - Fixed `smgropen()` signature to include `SMgrImpl` and `Relation` parameters
+   - Cloudberry uses custom storage manager implementation
+
+2. **Enum Collision** (`src/scanner.h`, 27 files)
+   - Renamed `SCAN_DONE`/`SCAN_CONTINUE` to `SCAN_TUPLE_DONE`/`SCAN_TUPLE_CONTINUE`
+   - Cloudberry defines conflicting `SCAN_DONE` enum in its executor
+
+3. **DDL Operations** (`src/chunk.c`)
+   - Updated `DefineRelation()` to include `dispatch`, `useChangedOpts`, `intoPolicy` parameters
+   - Required for Cloudberry's distributed DDL
+
+4. **Result Relation Validation** (`src/compat/compat.h`)
+   - Updated `CheckValidResultRel()` to include `mtstate` parameter
+   - Added `CheckValidResultRelCompat` macro
+
+5. **COPY Operations** (`src/copy.c`)
+   - Updated `BeginCopyFrom()` to include `data_source_cb_extra` parameter
+   - Supports Cloudberry's external data sources
+
+6. **VACUUM Operations** (`src/process_utility.c`)
+   - Updated `ExecVacuum()` to include `auto_stats` parameter
+   - Integrates with Cloudberry's automatic statistics collection
+
+7. **Snapshot Handling** (`src/scanner.c`)
+   - Updated `GetSnapshotData()` to include `DTX_CONTEXT_LOCAL_ONLY` parameter
+   - Required for Cloudberry's distributed transaction management
+
+8. **Relation Access** (`src/utils.c`, multiple files)
+   - Updated `try_relation_open()` calls to include `noWait` parameter
+
+9. **Path Creation** (`src/compat/compat.h`, `src/import/allpaths.c`)
+   - Created `add_path_compat()` macro to handle extra `root` parameter
+   - Cloudberry's planner requires PlannerInfo context for path operations
+
+10. **Parallel Worker Computation** (`src/import/allpaths.c`)
+    - Updated `compute_parallel_worker()` to include `root` parameter
+
+11. **Plan Node Creation** (`src/import/planner.c`)
+    - Wrapped `make_result()` with `#ifndef GP_VERSION_NUM`
+    - Cloudberry provides its own implementation
+
+12. **Trigger Operations** (`src/nodes/hypertable_modify.c`)
+    - Made `fireASTriggers()`/`fireBSTriggers()` non-static for Cloudberry
+    - Wrapped with conditional compilation
+
+13. **Sort Operations** (`src/nodes/chunk_append/planner.c`)
+    - Wrapped `make_sort()` with `#ifndef GP_VERSION_NUM`
+    - Cloudberry made this function public
+
+14. **Subplan Execution** (`src/nodes/chunk_append/exec.c`)
+    - Updated `ExecSetParamPlan()` to include `gbl_queryDesc` parameter (NULL)
+
+15. **Planner Hook** (`src/planner/planner.c`)
+    - Updated `timescaledb_planner()` signature to include `OptimizerOptions` parameter
+    - Updated all planner hook invocations
+
+16. **Dummy Relation Marking** (`src/planner/planner.c`)
+    - Updated `mark_dummy_rel()` to include `PlannerInfo *root` parameter
+
+### Current Build State
+
+✅ Compiles successfully through most of `src/` directory
+⚠️ Stops at `src/planner/add_hashagg.c` with remaining issues
+
+### Commits Made
+
+1. `a92d89ab7` - cloudberry3 3.0.0: Initial compatibility fixes for Cloudberry APIs
+2. `38b99cdc3` - cloudberry3 3.0.0: Fix add_path and compute_parallel_worker signatures
+3. `ba7a3003b` - cloudberry3 3.0.0: Fix planner hook and mark_dummy_rel signatures
+
+### Remaining Issues
+
+**File**: `src/planner/add_hashagg.c`
+
+1. `create_agg_path()` signature mismatch - parameter types incompatible
+2. `add_path()` needs to use `add_path_compat()` macro
+
+### Next Steps
+
+1. Fix `create_agg_path()` signature in `add_hashagg.c`
+2. Apply `add_path_compat()` macro
+3. Continue through remaining compilation errors
+4. Test TSL (enterprise) directory compilation
+5. Run test suite with Cloudberry
+
 ## Version Information
 
 - **TimescaleDB Version**: 2.19.3

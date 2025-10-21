@@ -84,8 +84,23 @@ static void finish_heap_swaps(Oid OIDOldHeap, Oid OIDNewHeap, List *old_index_oi
 							  List *new_index_oids, bool swap_toast_by_content, bool is_internal,
 							  TransactionId frozenXid, MultiXactId cutoffMulti, Oid wait_id);
 
-static void swap_relation_files(Oid r1, Oid r2, bool swap_toast_by_content, bool is_internal,
-								TransactionId frozenXid, MultiXactId cutoffMulti);
+#ifndef GP_VERSION_NUM
+static
+#endif
+void swap_relation_files(Oid r1, Oid r2,
+#ifdef GP_VERSION_NUM
+								bool target_is_pg_class,
+#endif
+								bool swap_toast_by_content,
+#ifdef GP_VERSION_NUM
+								bool swap_stats,
+#endif
+								bool is_internal,
+								TransactionId frozenXid, MultiXactId cutoffMulti
+#ifdef GP_VERSION_NUM
+								, Oid *mapped_tables
+#endif
+);
 
 static bool chunk_get_reorder_index(Hypertable *ht, Chunk *chunk, Oid index_relid,
 									ChunkIndexMapping *cim_out);
@@ -359,7 +374,11 @@ reorder_rel(Oid tableOid, Oid indexOid, bool verbose, Oid wait_id, Oid destinati
 	 * case, since cluster() already did it.)  The index lock is taken inside
 	 * check_index_is_clusterable.
 	 */
-	OldHeap = try_relation_open(tableOid, ExclusiveLock);
+	OldHeap = try_relation_open(tableOid, ExclusiveLock
+#ifdef GP_VERSION_NUM
+								, false /* noWait */
+#endif
+	);
 
 	/* If the table has gone away, we can skip processing it */
 	if (!OldHeap)
@@ -824,10 +843,20 @@ finish_heap_swaps(Oid OIDOldHeap, Oid OIDNewHeap, List *old_index_oids, List *ne
 	 */
 	swap_relation_files(OIDOldHeap,
 						OIDNewHeap,
+#ifdef GP_VERSION_NUM
+						false, /* target_is_pg_class */
+#endif
 						swap_toast_by_content,
+#ifdef GP_VERSION_NUM
+						false, /* swap_stats */
+#endif
 						is_internal,
 						frozenXid,
-						cutoffMulti);
+						cutoffMulti
+#ifdef GP_VERSION_NUM
+						, NULL /* mapped_tables */
+#endif
+);
 
 	/* Swap the contents of the indexes */
 	Assert(list_length(old_index_oids) == list_length(new_index_oids));
@@ -838,10 +867,20 @@ finish_heap_swaps(Oid OIDOldHeap, Oid OIDNewHeap, List *old_index_oids, List *ne
 
 		swap_relation_files(old_index_oid,
 							new_index_oid,
+#ifdef GP_VERSION_NUM
+							false, /* target_is_pg_class */
+#endif
 							swap_toast_by_content,
+#ifdef GP_VERSION_NUM
+							false, /* swap_stats */
+#endif
 							true,
 							frozenXid,
-							cutoffMulti);
+							cutoffMulti
+#ifdef GP_VERSION_NUM
+							, NULL /* mapped_tables */
+#endif
+);
 	}
 	table_close(oldHeapRel, NoLock);
 
@@ -926,9 +965,24 @@ finish_heap_swaps(Oid OIDOldHeap, Oid OIDNewHeap, List *old_index_oids, List *ne
  * have relfrozenxid set to RecentXmin, which is good enough.
  *
  */
-static void
-swap_relation_files(Oid r1, Oid r2, bool swap_toast_by_content, bool is_internal,
-					TransactionId frozenXid, MultiXactId cutoffMulti)
+#ifndef GP_VERSION_NUM
+static
+#endif
+void
+swap_relation_files(Oid r1, Oid r2,
+#ifdef GP_VERSION_NUM
+					bool target_is_pg_class,
+#endif
+					bool swap_toast_by_content,
+#ifdef GP_VERSION_NUM
+					bool swap_stats,
+#endif
+					bool is_internal,
+					TransactionId frozenXid, MultiXactId cutoffMulti
+#ifdef GP_VERSION_NUM
+					, Oid *mapped_tables
+#endif
+)
 {
 	Relation relRelation;
 	HeapTuple reltup1, reltup2;
@@ -1035,10 +1089,20 @@ swap_relation_files(Oid r1, Oid r2, bool swap_toast_by_content, bool is_internal
 				/* Recursively swap the contents of the toast tables */
 				swap_relation_files(relform1->reltoastrelid,
 									relform2->reltoastrelid,
+#ifdef GP_VERSION_NUM
+									false, /* target_is_pg_class */
+#endif
 									swap_toast_by_content,
+#ifdef GP_VERSION_NUM
+									false, /* swap_stats */
+#endif
 									is_internal,
 									frozenXid,
-									cutoffMulti);
+									cutoffMulti
+#ifdef GP_VERSION_NUM
+									, NULL /* mapped_tables */
+#endif
+);
 			}
 			else
 			{
@@ -1122,10 +1186,20 @@ swap_relation_files(Oid r1, Oid r2, bool swap_toast_by_content, bool is_internal
 
 		swap_relation_files(toastIndex1,
 							toastIndex2,
+#ifdef GP_VERSION_NUM
+							false, /* target_is_pg_class */
+#endif
 							swap_toast_by_content,
+#ifdef GP_VERSION_NUM
+							false, /* swap_stats */
+#endif
 							is_internal,
 							InvalidTransactionId,
-							InvalidMultiXactId);
+							InvalidMultiXactId
+#ifdef GP_VERSION_NUM
+							, NULL /* mapped_tables */
+#endif
+);
 	}
 
 	/* Clean up. */

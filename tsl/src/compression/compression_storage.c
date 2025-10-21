@@ -88,7 +88,11 @@ compression_hypertable_create(Hypertable *ht, Oid owner, Oid tablespace_oid)
 	compress_rel = makeRangeVar(pstrdup(INTERNAL_SCHEMA_NAME), pstrdup(relnamebuf), -1);
 
 	create->relation = compress_rel;
-	tbladdress = DefineRelation(create, RELKIND_RELATION, owner, NULL, NULL);
+	tbladdress = DefineRelation(create, RELKIND_RELATION, owner, NULL, NULL
+#ifdef GP_VERSION_NUM
+								, true /* dispatch */, false /* useChangedOpts */, NULL /* intoPolicy */
+#endif
+	);
 	CommandCounterIncrement();
 	compress_relid = tbladdress.objectId;
 	ts_copy_relation_acl(ht->main_table_relid, compress_relid, owner);
@@ -131,7 +135,11 @@ compression_chunk_create(Chunk *src_chunk, Chunk *chunk, List *column_defs, Oid 
 	compress_rel = makeRangeVar(NameStr(chunk->fd.schema_name), NameStr(chunk->fd.table_name), -1);
 
 	create->relation = compress_rel;
-	tbladdress = DefineRelation(create, RELKIND_RELATION, owner, NULL, NULL);
+	tbladdress = DefineRelation(create, RELKIND_RELATION, owner, NULL, NULL
+#ifdef GP_VERSION_NUM
+								, true /* dispatch */, false /* useChangedOpts */, NULL /* intoPolicy */
+#endif
+	);
 	CommandCounterIncrement();
 	chunk->table_id = tbladdress.objectId;
 	ts_copy_relation_acl(chunk->hypertable_relid, chunk->table_id, owner);

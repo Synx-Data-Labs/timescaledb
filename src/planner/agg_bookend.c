@@ -398,7 +398,7 @@ ts_preprocess_first_last_aggregates(PlannerInfo *root, List *tlist)
 										   (List *) parse->havingQual);
 	/* Let's replace Aggref node since we will use subquery we've generated  */
 	replace_aggref_in_tlist(minmaxagg_path);
-	add_path(grouped_rel, (Path *) minmaxagg_path);
+	add_path_compat(grouped_rel, (Path *) minmaxagg_path, root);
 }
 
 /*

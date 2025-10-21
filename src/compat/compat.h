@@ -381,8 +381,13 @@ get_reindex_options(ReindexStmt *stmt)
 #define make_new_heap_compat(tableOid, tableSpace, NewAccessMethod, relpersistence, ExclusiveLock) \
 	make_new_heap(tableOid, tableSpace, NewAccessMethod, relpersistence, ExclusiveLock)
 #else
+#ifdef GP_VERSION_NUM
+#define make_new_heap_compat(tableOid, tableSpace, _ignored, relpersistence, ExclusiveLock)        \
+	make_new_heap(tableOid, tableSpace, _ignored, relpersistence, ExclusiveLock, false /* createAoBlockDirectory */, false /* makeCdbPolicy */)
+#else
 #define make_new_heap_compat(tableOid, tableSpace, _ignored, relpersistence, ExclusiveLock)        \
 	make_new_heap(tableOid, tableSpace, relpersistence, ExclusiveLock)
+#endif
 #endif
 
 /*
