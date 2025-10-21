@@ -1127,14 +1127,18 @@ columnar_scan_set_rel_pathlist(PlannerInfo *root, RelOptInfo *rel, Hypertable *h
 	 */
 	required_outer = rel->lateral_relids;
 	cspath = columnar_scan_path_create(root, rel, required_outer, 0);
-	add_path(rel, &cspath->custom_path.path);
+	add_path_compat(rel, &cspath->custom_path.path, root);
 
 	if (rel->consider_parallel && required_outer == NULL)
 	{
 		int parallel_workers;
 
 		parallel_workers =
-			compute_parallel_worker(rel, rel->pages, -1, max_parallel_workers_per_gather);
+			compute_parallel_worker(
+#ifdef GP_VERSION_NUM
+			root,
+#endif
+			rel, rel->pages, -1, max_parallel_workers_per_gather);
 
 		/* If any limit was set to zero, the user doesn't want a parallel scan. */
 		if (parallel_workers > 0)

@@ -339,7 +339,7 @@ tsl_skip_scan_paths_add(PlannerInfo *root, RelOptInfo *input_rel, RelOptInfo *ou
 														 new_unique,
 														 copy_pathtarget(new_unique->pathtarget));
 
-		add_path(output_rel, new_unique);
+		add_path_compat(output_rel, new_unique, root);
 	}
 }
 

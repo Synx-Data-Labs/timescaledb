@@ -285,11 +285,17 @@ vacuumcleanup_one_index(Relation hsrel, Relation indexrel, IndexBulkDeleteResult
 							false,
 							InvalidTransactionId,
 							InvalidMultiXactId,
-#if PG15_GE
+#ifdef GP_VERSION_NUM
+							false, /* in_outer_xact */
+							false /* isvacuum */
+#elif PG15_GE
 							NULL,
 							NULL,
+							false
+#else
+							false
 #endif
-							false);
+);
 	}
 
 	return result;

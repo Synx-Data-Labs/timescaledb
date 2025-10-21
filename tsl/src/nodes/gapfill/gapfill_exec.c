@@ -244,7 +244,7 @@ is_const_null(Expr *expr)
  * throws an error if no cast can be found
  */
 static Oid
-get_cast_func(Oid source, Oid target)
+ts_get_cast_func(Oid source, Oid target)
 {
 	Oid result = InvalidOid;
 	HeapTuple casttup;
@@ -391,7 +391,7 @@ get_boundary_expr_value(GapFillState *state, GapFillBoundary boundary, Expr *exp
 	 */
 	if (exprType((Node *) expr) != state->gapfill_typid)
 	{
-		Oid cast_oid = get_cast_func(exprType((Node *) expr), state->gapfill_typid);
+		Oid cast_oid = ts_get_cast_func(exprType((Node *) expr), state->gapfill_typid);
 
 		expr = (Expr *) makeFuncExpr(cast_oid,
 									 state->gapfill_typid,

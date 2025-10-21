@@ -220,11 +220,11 @@ prepare_scan(ScannerCtx *ctx)
 		 * mode.
 		 */
 		MemoryContext oldmcxt = MemoryContextSwitchTo(ctx->internal.scan_mcxt);
-		ctx->snapshot = RegisterSnapshot(GetSnapshotData(SnapshotSelf
 #ifdef GP_VERSION_NUM
-														 , DTX_CONTEXT_LOCAL_ONLY
+		ctx->snapshot = RegisterSnapshot(GetSnapshotData(SnapshotSelf, DTX_CONTEXT_LOCAL_ONLY));
+#else
+		ctx->snapshot = RegisterSnapshot(GetSnapshotData(SnapshotSelf));
 #endif
-														 ));
 		/*
 		 * Invalidate the PG catalog snapshot to ensure it is refreshed and
 		 * up-to-date with the snapshot used to scan TimescaleDB

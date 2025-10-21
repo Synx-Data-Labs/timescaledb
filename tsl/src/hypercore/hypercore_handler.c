@@ -2181,9 +2181,18 @@ compress_and_swap_heap(Relation rel, Tuplesortstate *tuplesort, TransactionId *x
 											 tableSpace,
 #if PG15_GE
 											 accessMethod,
+#else
+#ifdef GP_VERSION_NUM
+											 InvalidOid, /* accessMethod - not used in PG14 */
+#endif
 #endif
 											 relpersistence,
-											 AccessExclusiveLock);
+											 AccessExclusiveLock
+#ifdef GP_VERSION_NUM
+											 , false /* createAoBlockDirectory */
+											 , false /* makeCdbPolicy */
+#endif
+);
 	Relation new_compressed_rel = table_open(new_compressed_relid, AccessExclusiveLock);
 	RowCompressor row_compressor;
 	double reltuples;
@@ -2240,6 +2249,9 @@ compress_and_swap_heap(Relation rel, Tuplesortstate *tuplesort, TransactionId *x
 					 new_compressed_relid,
 					 false /* is_system_catalog */,
 					 false /* swap_toast_by_content */,
+#ifdef GP_VERSION_NUM
+					 false /* swap_stats */,
+#endif
 					 false,
 					 true,
 					 *xid_cutoff,
@@ -2379,7 +2391,11 @@ hypercore_relation_copy_for_cluster(Relation OldHypercore, Relation NewCompressi
 
 		LockBuffer(buf, BUFFER_LOCK_SHARE);
 
-		switch (HeapTupleSatisfiesVacuum(tuple, OldestXmin, buf))
+		switch (HeapTupleSatisfiesVacuum(
+#ifdef GP_VERSION_NUM
+					OldHypercore, /* relation */
+#endif
+					tuple, OldestXmin, buf))
 		{
 			case HEAPTUPLE_DEAD:
 				/* Definitely dead */

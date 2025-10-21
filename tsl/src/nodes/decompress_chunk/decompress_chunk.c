@@ -972,7 +972,7 @@ ts_decompress_chunk_generate_paths(PlannerInfo *root, RelOptInfo *chunk_rel, con
 			 * compressed and uncompressed part of the chunk.
 			 */
 			if (!consider_partial)
-				add_path(chunk_rel, &batch_merge_path->custom_path.path);
+				add_path_compat(chunk_rel, &batch_merge_path->custom_path.path, root);
 		}
 
 		/* If we can push down the sort below the DecompressChunk node, we set the pathkeys of
@@ -1097,13 +1097,13 @@ ts_decompress_chunk_generate_paths(PlannerInfo *root, RelOptInfo *chunk_rel, con
 				make_chunk_sorted_path(root, chunk_rel, chunk_path, compressed_path, &sort_info);
 			if (sorted != NULL)
 			{
-				add_path(chunk_rel, sorted);
+				add_path_compat(chunk_rel, sorted, root);
 			}
 		}
 
 		/* this has to go after the path is copied for the ordered path since path can get freed
 		 * in add_path */
-		add_path(chunk_rel, chunk_path);
+		add_path_compat(chunk_rel, chunk_path, root);
 	}
 
 	/* the chunk_rel now owns the paths, remove them from the compressed_rel so they can't be
@@ -1935,7 +1935,7 @@ create_compressed_scan_paths(PlannerInfo *root, RelOptInfo *compressed_rel,
 
 	/* create non parallel scan path */
 	compressed_path = create_seqscan_path(root, compressed_rel, NULL, 0);
-	add_path(compressed_rel, compressed_path);
+	add_path_compat(compressed_rel, compressed_path, root);
 
 	/*
 	 * Create parallel seq scan path.
@@ -1947,7 +1947,11 @@ create_compressed_scan_paths(PlannerInfo *root, RelOptInfo *compressed_rel,
 	 */
 	if (compressed_rel->consider_parallel)
 	{
-		int parallel_workers = compute_parallel_worker(compressed_rel,
+		int parallel_workers = compute_parallel_worker(
+#ifdef GP_VERSION_NUM
+													   root,
+#endif
+													   compressed_rel,
 													   compressed_rel->pages,
 													   -1,
 													   max_parallel_workers_per_gather);

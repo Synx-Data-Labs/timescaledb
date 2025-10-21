@@ -455,7 +455,7 @@ plan_add_gapfill(PlannerInfo *root, RelOptInfo *group_rel)
 
 		foreach (lc, copy)
 		{
-			add_path(group_rel, gapfill_path_create(root, lfirst(lc), context.call.func));
+			add_path_compat(group_rel, gapfill_path_create(root, lfirst(lc), context.call.func), root);
 		}
 		list_free(copy);
 	}

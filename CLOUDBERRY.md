@@ -169,29 +169,33 @@ The following Cloudberry API compatibility issues have been resolved:
 
 ### Current Build State
 
-✅ Compiles successfully through most of `src/` directory
-⚠️ Stops at `src/planner/add_hashagg.c` with remaining issues
+✅ Compiles successfully through entire `src/` directory (100%)
+✅ Compiles through 68% of `tsl/` directory (enterprise features)
+⚠️ Stops at `tsl/src/hypercore/hypercore_handler.c` with 3 remaining errors
 
 ### Commits Made
 
 1. `a92d89ab7` - cloudberry3 3.0.0: Initial compatibility fixes for Cloudberry APIs
 2. `38b99cdc3` - cloudberry3 3.0.0: Fix add_path and compute_parallel_worker signatures
 3. `ba7a3003b` - cloudberry3 3.0.0: Fix planner hook and mark_dummy_rel signatures
+4. `7ee528d9d` - cloudberry3 3.0.0: Fix TSL/planner API compatibility
+5. `899f310d1` - cloudberry3 3.0.0: Fix remaining TSL API compatibility issues
 
 ### Remaining Issues
 
-**File**: `src/planner/add_hashagg.c`
+**File**: `tsl/src/hypercore/hypercore_handler.c` (3 errors)
 
-1. `create_agg_path()` signature mismatch - parameter types incompatible
-2. `add_path()` needs to use `add_path_compat()` macro
+1. `make_new_heap()` - needs createAoBlockDirectory and makeCdbPolicy parameters
+2. `finish_heap_swap()` - needs swap_stats parameter
+3. `HeapTupleSatisfiesVacuum()` - signature mismatch
 
 ### Next Steps
 
-1. Fix `create_agg_path()` signature in `add_hashagg.c`
-2. Apply `add_path_compat()` macro
-3. Continue through remaining compilation errors
-4. Test TSL (enterprise) directory compilation
-5. Run test suite with Cloudberry
+1. Fix remaining 3 errors in `hypercore_handler.c`
+2. Complete TSL directory compilation
+3. Run test suite with Cloudberry
+4. Test basic hypertable creation and queries
+5. Document known limitations with Cloudberry's MPP architecture
 
 ## Version Information
 
